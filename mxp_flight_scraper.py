@@ -48,9 +48,9 @@ OPENSKY_PASS      = os.environ.get("OPENSKY_PASS", "")
 AVIATIONSTACK_KEY = os.environ.get("AVIATIONSTACK_KEY", "")
 
 # ── GitHub 数据源配置 ──
-GITHUB_REPO       = "neilwang0913/HelloEDA"   # GitHub 仓库
+GITHUB_REPO       = "neilwang0913/airport-queue-planner"   # GitHub 仓库
 GITHUB_DATA_FILE  = "flights_input.csv"        # 上传真实数据的文件名
-GITHUB_BRANCH     = "claude/add-claude-documentation-uTWAG"  # 分支
+GITHUB_BRANCH     = "main"  # 分支
 
 HEADERS = {
     "User-Agent": (

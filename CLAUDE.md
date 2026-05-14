@@ -4,30 +4,53 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-HelloEDA is an educational Verilog (Hardware Description Language) project. It currently contains a single simulation module demonstrating basic Verilog syntax.
+**airport-queue-planner** is a queuing-theory tool for optimising customs/immigration staffing at airports. It models passenger arrival curves from flight schedules and uses the M/M/c (Erlang-C) formula to recommend the minimum number of open border-control windows per 30-minute slot, together with stagger advisories.
 
-## Simulating Verilog
+Primary airport target: **Milan Malpensa (MXP / LIMC)**.
 
-The standard open-source tool for this project is **Icarus Verilog**:
+## Key Files
+
+| File | Purpose |
+|------|---------|
+| `mxp_flight_scraper.py` | Main CLI — fetches flights, runs M/M/c model, outputs terminal / HTML / Markdown / CSV reports |
+| `peak_window_planner.py` | Standalone M/M/c window planner (example flight schedule built-in) |
+| `flights_input.csv` | User-editable flight data template (upload real MXP data here) |
+| `arrivals_mxp.html` | Generated HTML dashboard (Chart.js) |
+| `arrivals_mxp.md` | Generated Markdown report |
+
+## Running the Tool
 
 ```bash
-# Compile
-iverilog -o hello HelloWorld.v
+# Demo mode (built-in 52-flight sample)
+python3 mxp_flight_scraper.py --demo --html --md
 
-# Run simulation
-vvp hello
+# Real data via local CSV
+python3 mxp_flight_scraper.py --input flights_input.csv --html --md
+
+# Standalone window planner
+python3 peak_window_planner.py
 ```
 
-Expected output: `Hello, World`
+## Data Sources (priority order)
 
-Alternatively, use [EDAPlayground](https://www.edaplayground.com/x/rux) to simulate in-browser without local tooling.
+1. `--input <file>` — local CSV (highest priority)
+2. GitHub `flights_input.csv` via API (`GITHUB_REPO` config)
+3. OpenSky Network API (requires free account credentials)
+4. AviationStack API (requires free API key)
+5. MXP official website — static scrape (blocked, 403)
+6. MXP official website — Selenium (requires chromedriver)
+7. Built-in demo data (fallback)
 
-## Code Structure
+## CSV Format
 
-- `HelloWorld.v` — single top-level module (`hello`) using an `initial` block for simulation-only logic; not synthesizable
-- `Reference` — links to Verilog learning resources
+```
+callsign,origin,arr_hour,arr_min,pax,status
+LH1234,FRA,8,30,180,landed
+```
 
-## Verilog Conventions
+## Model Parameters (in `mxp_flight_scraper.py`)
 
-- Simulation-only constructs (`$display`, `$finish`, `initial` blocks) are acceptable here since the project targets simulation, not FPGA/ASIC synthesis.
-- Testbenches follow the convention of a separate module (e.g., `module hello_tb`) instantiating the design under test (DUT).
+- `AVG_SERVICE_MIN = 1.5` — average border-check time per passenger (minutes)
+- `WAIT_TARGET_MIN = 5.0` — maximum acceptable average wait (minutes)
+- `DEPLANE_SPREAD_MIN = 20` — passenger walk-time spread from gate to queue
+- `SLOT_MIN = 30` — analysis time-slot width
