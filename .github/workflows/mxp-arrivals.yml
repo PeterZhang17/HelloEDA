@@ -16,7 +16,7 @@ jobs:
       - name: Checkout data branch
         uses: actions/checkout@v4
         with:
-          ref: claude/add-claude-documentation-uTWAG
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
